@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anlık bildirim sistemi</title>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <style>
+        body{
+            margin: 0;
+            background: black;
+            color: red;
+            font-family: Arial;
+        }
+
+        #notificationBox {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            background: #111;
+            border: 1px solid red;
+            padding: 15px 20px;
+            border-radius: 5px;
+            display: none;
+            box-shadow: 0 0 15px red;
+            color: red;
+            width: 250px;
+        }
+
+        #closeBtn{
+            float: right;
+            cursor: pointer;
+            color: red;
+        }
+
+        #closeBtn:hover{
+            color: #fff;
+        }
+
+        h2 {
+            text-align: center;
+            margin-top: 40px;
+            color: red;
+        }
+    </style>
+</head>
+<body>
+    <h2>Anlık bildirim sistemi</h2>
+
+    <div id="notificationBox">
+        <span id="closeBtn">X</span>
+        <strong>Yeni Bildirim:</strong>
+        <div id="notificationText">Metin buraya gelecek</div>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+
+            let lastPostId = 0;
+
+            function checkNotification() {
+                $.ajax({
+                    url:"https://dummyjson.com/posts?limit=1&sort=id&order=desc",
+                    method:"GET",
+                    success: function(data) {
+                        const post = data.posts[0];
+
+                        if (lastPostId === 0) {
+                            lastPostId = post.id;
+                            return;
+                        }
+
+                        if (post.id > lastPostId) {
+                            lastPostId = post.id;
+
+                            $("#notificationText").text(post.title);
+                            $("#notificationBox").fadeIn(300);
+
+                            setTimeout(() => {
+                                $("#notificationBox").fadeOut(300);
+                            }, 5000);
+                        }
+                    }
+                });
+            }
+
+            // 5 saniyede bir kontrol et
+            setInterval(checkNotification, 5000);
+
+            // Bildirimi kapatma
+            $("#closeBtn").click(function() {
+                $("#notificationBox").fadeOut(300);
+            });
+
+        });
+    </script>
+
+</body>
+</html>

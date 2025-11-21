@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kullanıcı Kayıt Formu</title>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <style>
+        body{
+            font-family: Arial;
+            padding: 20px;
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #000;
+            color: red;
+        }
+
+        input{
+            display: block;
+            margin-bottom: 12px;
+            padding: 10px;
+            width: 250px 90%;
+            background: #000;
+            border: 1px solid red;
+            border-radius: 5px;
+            color: white;
+
+        
+
+        }
+
+        input:focus{
+            outline: none;
+            box-shadow: 0 0 8px red;
+        }
+        
+        h2{
+            margin-bottom: 20px;
+            color: red;
+        }
+        
+        button{
+            padding: 10px 20px;
+            cursor: pointer;
+            background: red;
+            color: black;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+
+        }
+        #result{
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        #button:hover{
+            background: #ff4d4d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+    <h2>Kullanıcı Kayıt Formu</h2>
+
+    <input type="text" id="name" placeholder="Ad">
+    <input type="text" id="surname" placeholder="Soyad">
+    <input type="email" id="email" placeholder="Email">
+    <input type="password" id="password" placeholder="Şifre">
+
+    <button id="registerBtn">Kaydol</button>
+
+    <div id="result"></div>
+</div>
+
+    <script>
+        $(document).ready(function(){
+
+            $("#registerBtn").on("click", function(){
+                const name     = $("#name").val().trim();
+                const surname  =$("#surname").val().trim();
+                const email    =$("#email").val().trim();
+                const password =$("#password").val().trim();
+
+                if (name === " "|| surname === " " || email === " "|| password === " " ) {
+                    $("#result").html("<span style = ` color: red`> Lütfen Tüm alanları doldurun.</span>");
+                    return;
+                }
+
+                $.ajax({
+                    url: "https://dummyjson.com/users/add",
+                    method: "POST",
+                    contentType: "application/json",
+                    data: JSON.stringify({
+                        firstName: name,
+                        lastName: surname,
+                        email: email,
+                        password: password
+                    }),
+                    success: function(response) {
+                        $("#result").html(
+                            "<span style='color:green'>Kayıt başarılı! Kullanıcı ID: "
+                            + response.id + "</span>"    
+                        );
+                    },
+                    error: function(){
+                        $("#result").html("<span style='color:red'>Kayıt sırasında hata oluştu.</span>");
+                    }
+                });
+
+            });
+        });
+    </script>
+</body>
+</html>
